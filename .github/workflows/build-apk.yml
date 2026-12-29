@@ -27,6 +27,21 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Set up Node.js for browser QA
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tooth_bublik_android/qa/package.json
+      - name: Install browser QA dependencies
+        working-directory: tooth_bublik_android/qa
+        run: |
+          npm install --package-lock-only
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run browser gameplay smoke test
+        working-directory: tooth_bublik_android/qa
+        run: npm test
       - name: Validate browser game JavaScript
         run: |
           python3 - <<'PY'
