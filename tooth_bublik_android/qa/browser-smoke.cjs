@@ -1,5 +1,4 @@
 const { chromium } = require('playwright');
-const path = require('path');
 
 (async () => {
   const errors = [];
@@ -11,8 +10,7 @@ const path = require('path');
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-    const file = path.resolve(__dirname, '../app/src/main/assets/index.html');
-    await page.goto('file://' + file, { waitUntil: 'load' });
+    await page.goto('http://127.0.0.1:4173/index.html', { waitUntil: 'load' });
     await page.waitForSelector('#startBtn', { state: 'visible' });
     if (await page.locator('#voiceBtn').count()) throw new Error('Voice button is still present');
     await page.evaluate(() => localStorage.setItem('bublikCoins', '100'));
