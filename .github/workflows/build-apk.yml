@@ -33,10 +33,10 @@ jobs:
           node-version: '22'
       - name: Install browser QA dependencies
         working-directory: tooth_bublik_android/qa
-        run: |
-          npm install --package-lock-only
-          npm ci
-          npx playwright install --with-deps chromium
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium for browser QA
+        working-directory: tooth_bublik_android/qa
+        run: npx playwright install chromium
       - name: Start local browser game server
         run: |
           python3 -m http.server 4173 --directory app/src/main/assets > /tmp/bublik-http.log 2>&1 &
