@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const errors = [];
   const browser = await chromium.launch({
+    channel: 'chrome',
     headless: true,
     args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
   });
