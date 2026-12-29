@@ -55,38 +55,60 @@ let guideActors=[];
 function part(parent,geo,color,pos,scale,rough=.55){const m=new THREE.Mesh(geo,mat(color,rough));if(pos)m.position.set(...pos);if(scale)m.scale.set(...scale);parent.add(m);return m}
 function makeTeamCharacter(kind,x){
  const root=new THREE.Group(),rig={arms:[],legs:[],eyes:[],head:null,body:null};
- const palette=kind==='masha'?{skin:0xffc99e,hair:0x563326,shirt:0xf05b9a,pants:0x6b77b9,shoe:0xf7f0e8}:kind==='vanya'?{skin:0xffc79a,hair:0xb64b22,shirt:0xef713d,pants:0x4775a5,shoe:0x39364a}:{skin:0xe9b995,hair:0xbab9b4,shirt:0x292c38,pants:0x33394b,shoe:0x242333};
- root.position.set(x,-.92,-2.0);root.scale.setScalar(kind==='prof'?.46:.48);root.rotation.y=.13;
+ const isM=kind==='masha',isV=kind==='vanya',isP=kind==='prof';
+ const palette=isM?{skin:0xffc99e,hair:0x4a281f,shirt:0xe85a9a,pants:0x526ca8,shoe:0xf7f0e8}:isV?{skin:0xffc79a,hair:0xa94424,shirt:0xe96b32,pants:0x496b9a,shoe:0x34364a}:{skin:0xe8b895,hair:0x654b3b,shirt:0x292c38,pants:0x30364a,shoe:0x242333};
+ root.position.set(x,-.92,-2.0);root.scale.setScalar(isP?.57:.48);root.rotation.y=.13;
  const body=new THREE.Group();body.position.y=.52;root.add(body);rig.body=body;
  part(body,new THREE.CapsuleGeometry(.29,.48,6,12),palette.shirt,[0,0,0],[1,1,.72]);
- if(kind==='vanya'){[-1,1].forEach(s=>part(body,new THREE.CapsuleGeometry(.09,.27,4,8),0xffc83d,[s*.34,.13,0],[1,1,1]))}
- if(kind==='prof'){part(body,new THREE.BoxGeometry(.13,.52,.04),0xe9e6df,[0,.02,.22]);part(body,new THREE.SphereGeometry(.055,12,10),0xb8b5aa,[0,-.18,.26])}
+ if(isM){
+  part(body,new THREE.CylinderGeometry(.30,.34,.12,20),0xf3b3cf,[0,-.31,0],[1,1,.8]);
+ }else if(isV){
+  // Контрастный жёлтый воротник поверх оранжевой кофты
+  part(body,new THREE.CylinderGeometry(.18,.25,.13,20),0xffd34e,[0,.24,.015],[1,1,.85]);
+  part(body,new THREE.BoxGeometry(.12,.12,.035),0xffd34e,[0,.13,.22]);
+  // Планшет, который Ваня держит перед собой
+  const tablet=new THREE.Group();tablet.position.set(.29,-.02,.29);tablet.rotation.z=-.12;tablet.rotation.y=-.12;
+  part(tablet,new THREE.BoxGeometry(.34,.43,.045),0x555a66,[0,0,0]);
+  part(tablet,new THREE.BoxGeometry(.29,.36,.012),0x8ed8e9,[0,.005,.027]);
+  part(tablet,new THREE.CircleGeometry(.018,12),0x252a38,[0,-.19,.04]);
+  body.add(tablet);rig.tablet=tablet;
+ }else{
+  // Профессор: белая рубашка, галстук и тёмный джемпер с открытым передом
+  part(body,new THREE.BoxGeometry(.29,.49,.055),0xf1eee7,[0,.015,.245]);
+  part(body,new THREE.ConeGeometry(.075,.25,4),0xb63845,[0,-.015,.29],[1,1,1]);
+  part(body,new THREE.BoxGeometry(.31,.09,.06),0xf7f4ed,[0,.235,.27]);
+  part(body,new THREE.BoxGeometry(.12,.11,.07),0xf1eee7,[0,.30,.25]);
+  part(body,new THREE.BoxGeometry(.055,.48,.06),0x202431,[-.19,0,.245]);
+  part(body,new THREE.BoxGeometry(.055,.48,.06),0x202431,[.19,0,.245]);
+ }
  const head=new THREE.Group();head.position.set(0,1.12,.02);root.add(head);rig.head=head;
  part(head,new THREE.SphereGeometry(.43,28,22),palette.skin,[0,0,0],[.88,1.03,.78]);
- // Уши, нос, глаза и улыбка
- [-1,1].forEach(s=>part(head,new THREE.SphereGeometry(.095,14,12),palette.skin,[s*.39,-.015,0],[.8,1, .65]));
+ [-1,1].forEach(s=>part(head,new THREE.SphereGeometry(.095,14,12),palette.skin,[s*.39,-.015,0],[.8,1,.65]));
  part(head,new THREE.SphereGeometry(.075,14,12),0xf0ae8c,[0,-.07,.34],[.75,.9,.7]);
  [-1,1].forEach(s=>{part(head,new THREE.SphereGeometry(.067,16,12),0xffffff,[s*.16,.105,.295],[1,1,.5]);const eye=part(head,new THREE.SphereGeometry(.035,14,12),0x263047,[s*.16,.1,.33],[1,1,.6]);rig.eyes.push(eye);part(head,new THREE.SphereGeometry(.012,8,8),0xffffff,[s*.17,.12,.35])});
  const smile=part(head,new THREE.TorusGeometry(.105,.018,8,18,Math.PI),0x8b4052,[0,-.19,.31]);smile.rotation.z=Math.PI;
- // Волосы с узнаваемым силуэтом
- if(kind==='masha'){
+ if(isM){
+  // Тёмно-каштановые волосы до плеч, чёлка и характерный силуэт девочки
   part(head,new THREE.SphereGeometry(.445,24,18),palette.hair,[0,.14,-.035],[1.02,1.02,.86]);
   part(head,new THREE.SphereGeometry(.37,20,14),palette.hair,[0,.22,.12],[1,.52,.45]);
-  [-1,1].forEach(s=>part(head,new THREE.SphereGeometry(.16,16,12),palette.hair,[s*.34,-.12,.08],[.9,1.4,.8]));
-  const flower=new THREE.Group();flower.position.set(-.3,.38,.26);for(let i=0;i<5;i++){const a=i*Math.PI*2/5;part(flower,new THREE.SphereGeometry(.09,12,10),0xfff4f4,[Math.cos(a)*.1,Math.sin(a)*.1,0],[.85,1,.45])}part(flower,new THREE.SphereGeometry(.055,12,10),0xffd34e,[0,0,.035]);head.add(flower);
- }else if(kind==='vanya'){
+  [-1,1].forEach(s=>part(head,new THREE.SphereGeometry(.17,16,12),palette.hair,[s*.34,-.20,.055],[.95,1.8,.8]));
+  const fringe=part(head,new THREE.SphereGeometry(.27,18,12),palette.hair,[.04,.27,.24],[1.25,.42,.5]);fringe.rotation.z=-.08;
+ }else if(isV){
+  // Рыжая причёска с отдельными прядями
   part(head,new THREE.SphereGeometry(.445,24,18),palette.hair,[0,.19,-.04],[1.02,.85,.85]);
-  for(let i=0;i<7;i++){const xx=-.3+i*.1;part(head,new THREE.SphereGeometry(.12,12,10),palette.hair,[xx,.31+Math.sin(i)*.035,.23],[1,.65,.7])}
+  for(let i=0;i<8;i++){const xx=-.32+i*.092;const lock=part(head,new THREE.SphereGeometry(.12,12,10),palette.hair,[xx,.31+Math.sin(i*.8)*.045,.23],[1,.72,.72]);lock.rotation.z=(i-3.5)*.12}
+  part(head,new THREE.SphereGeometry(.11,12,10),palette.hair,[-.33,.10,.16],[.85,1.2,.8]);
  }else{
+  // Короткие каштановые волосы профессора, без седой шапки
   part(head,new THREE.SphereGeometry(.45,24,18),palette.hair,[0,.2,-.04],[1.04,.82,.88]);
   part(head,new THREE.SphereGeometry(.2,16,12),palette.hair,[0,.38,.12],[1,.55,.6]);
-  // Оправы очков
   [-1,1].forEach(s=>{const ring=part(head,new THREE.TorusGeometry(.115,.018,8,24),0x343847,[s*.16,.105,.34]);ring.scale.set(1,1,.7)});
   part(head,new THREE.BoxGeometry(.11,.025,.025),0x343847,[0,.11,.35]);
+  // Небольшие брови и усы делают профессора старше
+  [-1,1].forEach(s=>{const brow=part(head,new THREE.BoxGeometry(.12,.025,.025),0x503a31,[s*.16,.205,.345]);brow.rotation.z=s*-.08});
+  part(head,new THREE.SphereGeometry(.07,12,10),0x6b5146,[0,-.16,.30],[1.8,.55,.65]);
  }
- // Руки с подвижными плечевыми суставами
- for(let s of [-1,1]){const pivot=new THREE.Group();pivot.position.set(s*.31,.78,0);root.add(pivot);part(pivot,new THREE.CapsuleGeometry(.085,.34,4,10),palette.shirt,[s*.07,-.22,.015],[1,1,1]);part(pivot,new THREE.SphereGeometry(.095,14,12),palette.skin,[s*.13,-.43,.035]);rig.arms.push(pivot)}
- // Ноги и обувь
+ for(let s of [-1,1]){const pivot=new THREE.Group();pivot.position.set(s*.31,.78,0);root.add(pivot);part(pivot,new THREE.CapsuleGeometry(.085,.34,4,10),palette.shirt,[s*.07,-.22,.015]);part(pivot,new THREE.SphereGeometry(.095,14,12),palette.skin,[s*.13,-.43,.035]);rig.arms.push(pivot)}
  for(let s of [-1,1]){const pivot=new THREE.Group();pivot.position.set(s*.16,.22,0);root.add(pivot);part(pivot,new THREE.CapsuleGeometry(.105,.32,4,10),palette.pants,[0,-.23,0]);part(pivot,new THREE.SphereGeometry(.14,14,12),palette.shoe,[0,-.43,.08],[1.25,.65,1.5]);rig.legs.push(pivot)}
  rig.mouth=smile;root.userData.rig=rig;root.userData.kind=kind;root.userData.baseY=root.position.y;scene.add(root);guideActors.push(root);return root;
 }
