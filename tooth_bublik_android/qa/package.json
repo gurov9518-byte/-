@@ -1,0 +1,11 @@
+{
+  "name": "bublik-browser-qa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node browser-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.52.0"
+  }
+}
