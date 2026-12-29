@@ -42,7 +42,26 @@ const storyChapters=[
 [{title:'Финальное испытание',art:'🦷🪥⭐ 🦠',line:'Осталось последнее испытание! Помоги Бублику!',who:'Бублик'},{title:'Улыбка спасена!',art:'🦷😁✨ 🏆',line:'Ура! Помни: чисти зубы два раза в день!',who:'Рассказчик'}]
 ];
 function say(line,who='Бублик'){return; /* Озвучка отключена: все реплики только текстом. */const text=String(line),rate=.95,pitch=who==='Бублик'?1.13:1;if(window.AndroidTTS&&typeof window.AndroidTTS.speak==='function'&&(!window.AndroidTTS.isAvailable||window.AndroidTTS.isAvailable())){window.AndroidTTS.speak(text,rate,pitch);return}if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=rate;u.pitch=pitch;const v=speechSynthesis.getVoices().find(x=>/^ru/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
-function sound(freq=650){}
+let sfxContext=null;
+function sound(freq=650){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!sfxContext)sfxContext=new AudioCtx();
+  if(sfxContext.state==='suspended')sfxContext.resume();
+  const now=sfxContext.currentTime;
+  const osc=sfxContext.createOscillator();
+  const gain=sfxContext.createGain();
+  osc.type='sine';
+  osc.frequency.setValueAtTime(freq,now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(90,freq*.72),now+.11);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(.10,now+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.13);
+  osc.connect(gain);gain.connect(sfxContext.destination);
+  osc.start(now);osc.stop(now+.14);
+ }catch(e){}
+}
 function init(){if(!window.THREE){$('hint').textContent='Не удалось загрузить 3D-библиотеку. Проверь интернет.';return}scene=new THREE.Scene();scene.background=new THREE.Color(0x241943);scene.fog=new THREE.Fog(0x241943,13,30);camera=new THREE.PerspectiveCamera(innerHeight>innerWidth?58:44,innerWidth/innerHeight,.1,100);camera.position.set(0,innerHeight>innerWidth?2.25:3.5,innerHeight>innerWidth?11.5:10);camera.lookAt(0,innerHeight>innerWidth?-.25:0,0);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);$('game').appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x64518e,2));const key=new THREE.DirectionalLight(0xffffff,2.3);key.position.set(-4,8,7);scene.add(key);clock=new THREE.Clock();raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointermove',moveBrush);renderer.domElement.addEventListener('pointerdown',moveBrush);
  const stick=$('stick');stick.addEventListener('pointerdown',e=>{joystickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);stick.classList.add('active');setStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===joystickPointer)setStick(e)});const stopStick=e=>{if(e.pointerId===joystickPointer){joystickPointer=null;moveX=0;moveY=0;stick.classList.remove('active')}};stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
  function setStick(e){const r=stick.getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34),m=Math.max(1,Math.hypot(dx,dy));moveX=dx/m;moveY=-dy/m}
