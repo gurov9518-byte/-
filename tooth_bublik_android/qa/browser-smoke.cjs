@@ -22,6 +22,7 @@ const { chromium } = require('playwright');
     for (const id of ['stick', 'attackBtn', 'talkBtn', 'shopBtn', 'questText', 'xpHud', 'coinHud']) {
       if (!(await page.locator('#' + id).count())) throw new Error('Missing RPG UI element: #' + id);
     }
+    await page.locator('#attackBtn').click();
     await page.locator('#talkBtn').click();
     await page.waitForSelector('#dialogPanel:not(.hidden)');
     await page.locator('#dialogOk').click();
