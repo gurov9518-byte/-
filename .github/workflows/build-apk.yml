@@ -37,6 +37,14 @@ jobs:
           npm install --package-lock-only
           npm ci
           npx playwright install --with-deps chromium
+      - name: Start local browser game server
+        run: |
+          python3 -m http.server 4173 --directory app/src/main/assets > /tmp/bublik-http.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl --silent --fail http://127.0.0.1:4173/index.html >/dev/null && break
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/index.html >/dev/null
       - name: Run browser gameplay smoke test
         working-directory: tooth_bublik_android/qa
         run: npm test
