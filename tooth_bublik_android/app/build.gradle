@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.bublik.toothgame'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.bublik.toothgame'
+        minSdk 23
+        targetSdk 35
+        versionCode 7
+        versionName '7.0'
+    }
+}
