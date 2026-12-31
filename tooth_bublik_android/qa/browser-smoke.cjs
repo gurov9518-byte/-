@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
     await page.waitForSelector('#shopPanel:not(.hidden)');
     await page.locator('#buyBrush').click();
     await page.locator('#closeShop').click();
-    await page.waitForSelector('#shopPanel.hidden');
+    await page.waitForSelector('#shopPanel', { state: 'hidden' });
     const canvas = await page.locator('#game canvas').boundingBox();
     if (!canvas || canvas.width < 300 || canvas.height < 300) throw new Error('3D canvas has invalid dimensions');
     await page.screenshot({ path: '/tmp/bublik-rpg-smoke.png' });
